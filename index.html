@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اختبار DISC باللغة العربية</title>
+<style>
+:root{--red:#d94848;--yellow:#d49a13;--green:#279568;--blue:#3976c6;--ink:#202938;--muted:#667085;--bg:#f4f6fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var(--ink);line-height:1.7}
+.wrap{max-width:850px;margin:28px auto;padding:16px}.card{background:#fff;border-radius:18px;padding:24px;margin:14px 0;box-shadow:0 5px 24px #1822300d}
+h1{margin:0 0 8px;font-size:28px}.sub{color:var(--muted);margin:0}
+.notice{background:#fff8e7;border-right:4px solid var(--yellow);padding:12px 14px;border-radius:8px;font-size:14px}
+.progress{height:9px;background:#e9edf4;border-radius:20px;overflow:hidden;margin:16px 0}.bar{height:100%;width:0;background:#3976c6;transition:width .2s}
+.q{border:1px solid #e6eaf0;border-radius:14px;padding:17px;margin:16px 0}.q h3{font-size:17px;margin:0 0 12px}
+.option{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:10px;cursor:pointer;margin:6px 0;border:1px solid #edf0f4}
+.option:hover{background:#f8faff}.option input{margin-top:7px;accent-color:#3976c6}
+button{border:0;border-radius:10px;padding:13px 20px;font-size:16px;font-weight:bold;cursor:pointer;background:#263b59;color:white}
+button:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.secondary{background:#e9eef5;color:#263b59}
+.hidden{display:none}.resultTitle{font-size:25px;margin:0}.color{display:inline-block;width:12px;height:12px;border-radius:50%;margin-left:7px}
+.score{display:flex;align-items:center;gap:12px;margin:13px 0}.track{height:12px;background:#edf0f4;border-radius:20px;flex:1;overflow:hidden}.fill{height:100%;border-radius:20px}
+.small{font-size:13px;color:var(--muted)}.footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media print{body{background:white}.wrap{max-width:none;margin:0;padding:0}.card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}button,.progress,.actions{display:none!important}.hidden{display:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <section class="card" id="intro">
+  <h1>اختبار DISC – اكتشف أسلوبك في العمل</h1>
+  <p class="sub">20 موقفًا قصيرًا لفهم أسلوبك في التواصل والتعامل داخل فريق العمل.</p>
+  <div class="notice"><b>تنبيه:</b> هذا نشاط تدريبي مبسط للتوعية ومناقشة أساليب السلوك، وليس اختبارًا نفسيًا أو تشخيصًا معتمدًا، ولا يُستخدم وحده في التوظيف أو تقييم الأفراد.</div>
+  <p>في كل سؤال، اختر العبارة الأقرب لطريقتك المعتادة، حتى لو لم تكن تنطبق عليك بنسبة 100%. لا توجد إجابة صحيحة أو خاطئة.</p>
+  <button onclick="start()">ابدأ الاختبار</button>
+ </section>
+ <section class="card hidden" id="quiz">
+  <div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b>الاختبار</b><span id="counter" class="small"></span></div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div id="questions"></div>
+  <div class="actions">
+   <button class="secondary" id="prev" onclick="move(-1)">السابق</button>
+   <button id="next" onclick="move(1)">التالي</button>
+   <button id="finish" class="hidden" onclick="finish()">اعرض نتيجتي</button>
+  </div>
+ </section>
+ <section class="card hidden" id="result">
+  <p class="small">نتيجتك في هذا النشاط</p>
+  <h2 class="resultTitle" id="mainResult"></h2>
+  <p id="summary"></p>
+  <div id="scores"></div>
+  <div class="notice" id="mixNote"></div>
+  <h3>كيف تستفيد من النتيجة في العمل؟</h3>
+  <p id="workTip"></p>
+  <p class="small">قد يجمع الشخص بين أكثر من نمط، وقد يتغير سلوكه حسب الموقف والبيئة. النتيجة مؤشر تعليمي مبسط وليست حكمًا ثابتًا على الشخصية.</p>
+  <div class="actions"><button onclick="window.print()">اطبع النتيجة</button><button class="secondary" onclick="restart()">إعادة الاختبار</button></div>
+ </section>
+ <div class="footer">نشاط تدريبي تعليمي – DISC</div>
+</div>
+<script>
+const data = [
+["عندما أبدأ مشروعًا جديدًا، أميل إلى:",["تحديد الهدف والتحرك بسرعة","مشاركة الفكرة بحماس مع الآخرين","التأكد من انسجام الفريق وراحته","فهم التفاصيل والمعايير قبل البدء"]],
+["في اجتماع طويل، غالبًا ما أفضل:",["الوصول إلى قرار واضح وسريع","فتح النقاش وتبادل الأفكار","إعطاء الجميع فرصة للكلام","مراجعة البيانات والنقاط بدقة"]],
+["إذا ظهرت مشكلة مفاجئة في العمل:",["أتحرك فورًا لحسمها","أجمع الناس وأرفع معنوياتهم","أحافظ على الهدوء وأساند الفريق","أحلل السبب قبل اختيار الحل"]],
+["أكثر ما يحفزني في العمل:",["التحديات وتحقيق النتائج","التقدير والتفاعل مع الناس","الاستقرار والعمل بروح الفريق","الجودة والدقة وإتقان التفاصيل"]],
+["عندما أتعلم نظامًا جديدًا:",["أجربه مباشرة وأتعلم أثناء العمل","أفضل التعلم مع مجموعة ومناقشة التجربة","أحتاج وقتًا وتدرجًا لأعتاد عليه","أقرأ التعليمات وأفهم الخطوات أولًا"]],
+["إذا اختلف زميلان أمامي:",["أقترح قرارًا يحسم الخلاف","أستخدم الحوار لتقريب وجهات النظر","أستمع للطرفين وأهدئ الموقف","أراجع الحقائق وما حدث بالتحديد"]],
+["في تنفيذ المهام، أميل إلى:",["التركيز على الإنجاز والسرعة","إضافة أفكار جديدة والتواصل","التعاون والثبات على إيقاع منتظم","اتباع خطوات واضحة ومراجعة الجودة"]],
+["عندما أتلقى ملاحظات على عملي:",["أركز على ما يجب تعديله فورًا","أفضل مناقشتها وتبادل وجهات النظر","أحتاج أن تُقال بهدوء وبطريقة داعمة","أريد أمثلة محددة ومعايير واضحة"]],
+["في الفريق، غالبًا ما أكون الشخص الذي:",["يدفع العمل نحو القرار والإنجاز","يشجع الآخرين ويخلق الحماس","يساعد الجميع ويحافظ على التعاون","ينظم التفاصيل ويتأكد من صحتها"]],
+["إذا كان موعد التسليم قريبًا:",["أرتب الأولويات وأحسم ما يلزم","أحفز الفريق وأحافظ على الروح الإيجابية","أساعد في توزيع الضغط بهدوء","أراجع المطلوب لتجنب الأخطاء"]],
+["أفضّل أن يكون المدير:",["واضحًا وحاسمًا ويثق في قدرتي","متفاعلًا ويقدر المبادرة","متفهمًا ومتعاونًا ويمكن التحدث معه","منظمًا ويحدد التوقعات والمعايير"]],
+["عندما أواجه قرارًا صعبًا:",["أختار اتجاهًا وأتحمل مسؤوليته","أناقش الفكرة مع أشخاص أثق بهم","أفكر في أثر القرار على الفريق","أجمع المعلومات وأقارن البدائل"]],
+["أكثر ما يزعجني في بيئة العمل:",["التردد وبطء اتخاذ القرار","العزلة وقلة التواصل","التوتر المستمر والتغييرات المفاجئة","الفوضى والأخطاء المتكررة"]],
+["إذا طُلب مني تقديم فكرة:",["أعرض النتيجة المطلوبة مباشرة","أقدمها بحماس وأشرك الحضور","أشرح أثرها على الفريق بهدوء","أدعمها بالمعلومات والأمثلة"]],
+["عند توزيع المسؤوليات، أفضل:",["صلاحيات واضحة وهدفًا محددًا","فرصة للتواصل والتأثير","أدوارًا متعاونة ومستقرة","مهامًا محددة وإجراءات واضحة"]],
+["إذا تأخر أحد أعضاء الفريق:",["أواجهه وأحدد المطلوب والموعد","أتحدث معه وأشجعه على العودة للمسار","أفهم ظروفه وأعرض المساعدة","أراجع أسباب التأخير والخطوات المتبقية"]],
+["في أوقات الضغط، أميل إلى:",["التركيز على الحسم والتحرك","التواصل ورفع معنويات الآخرين","الحفاظ على الهدوء ومساندة الفريق","تنظيم العمل وتقليل احتمالات الخطأ"]],
+["أفضل بيئة عمل:",["سريعة وتسمح بالتحدي والاستقلالية","حيوية وفيها تفاعل وتقدير","مستقرة وتعاونية وواضحة العلاقات","منظمة وتقدر الدقة والاحتراف"]],
+["عندما أبدأ مهمة غير مألوفة:",["أحدد النتيجة وأبدأ التنفيذ","أستكشفها مع الآخرين وأتبادل الأفكار","أطلب دعمًا وتوجيهًا في البداية","أبحث عن المعلومات والخطوات الصحيحة"]],
+["أقيس نجاح يوم العمل غالبًا من خلال:",["النتائج التي تحققت","العلاقات والتفاعل الإيجابي","مدى تعاون الفريق واستقراره","جودة العمل وخلوه من الأخطاء"]]
+];
+const labels=["الأحمر – D (الحسم والإنجاز)","الأصفر – I (التأثير والتواصل)","الأخضر – S (الثبات والتعاون)","الأزرق – C (الدقة والتحليل)"];
+const colors=["#d94848","#d49a13","#279568","#3976c6"];
+const desc=[
+"تميل إلى المباشرة والحسم والتركيز على الأهداف والتحديات. قد تساعدك الأهداف الواضحة والصلاحيات المناسبة، مع الانتباه للاستماع للآخرين وعدم التسرع.",
+"تميل إلى التواصل والحماس والتأثير في الآخرين. قد تبرع في بناء العلاقات وتحفيز الفريق، مع الاستفادة من قوائم المتابعة والتنظيم لضمان إكمال التفاصيل.",
+"تميل إلى التعاون والصبر والاستقرار ومساندة الآخرين. قد تكون عنصرًا داعمًا للفريق، مع التدرب على التعبير عن رأيك والتعامل المرن مع التغيير.",
+"تميل إلى التحليل والدقة والاهتمام بالمعايير والتفاصيل. قد ترفع جودة العمل وتقلل الأخطاء، مع الانتباه إلى عدم المبالغة في المراجعة عندما يتطلب الموقف سرعة."
+];
+const tips=[
+"تواصل معك بشكل مباشر، وحدد الهدف والموعد والصلاحيات، واترك مساحة للمبادرة.",
+"اشركك في النقاش، وقدّر مساهمتك، واتفق معك على خطوات متابعة واضحة.",
+"اشرح التغييرات بهدوء، واستمع لملاحظاتك، وامنحك وضوحًا ووقتًا مناسبًا للتكيف.",
+"قدم لك معلومات دقيقة ومعايير واضحة، واتفق معك على مستوى التفاصيل والموعد النهائي."
+];
+let answers=Array(20).fill(null), current=0;
+function start(){document.getElementById('intro').classList.add('hidden');document.getElementById('quiz').classList.remove('hidden');render()}
+function render(){
+ const host=document.getElementById('questions'),q=data[current];host.innerHTML='';
+ document.getElementById('counter').textContent=`السؤال ${current+1} من 20`;
+ document.getElementById('bar').style.width=((current+1)/20*100)+'%';
+ const box=document.createElement('div');box.className='q';
+ const h=document.createElement('h3');h.textContent=(current+1)+'. '+q[0];box.appendChild(h);
+ q[1].forEach((label,i)=>{const lab=document.createElement('label');lab.className='option';
+ const radio=document.createElement('input');radio.type='radio';radio.name='answer';radio.value=i;radio.checked=answers[current]===i;radio.onchange=()=>{answers[current]=i;updateButtons()};
+ const span=document.createElement('span');span.textContent=label;lab.append(radio,span);box.appendChild(lab)});
+ host.appendChild(box);
+ document.getElementById('prev').disabled=current===0;
+ document.getElementById('next').classList.toggle('hidden',current===19);
+ document.getElementById('finish').classList.toggle('hidden',current!==19);
+ updateButtons();
+}
+function updateButtons(){
+ document.getElementById('next').disabled=answers[current]===null;
+ document.getElementById('finish').disabled=answers[current]===null || answers.some(x=>x===null);
+}
+function move(d){if(d===1&&answers[current]===null)return;current=Math.max(0,Math.min(19,current+d));render()}
+function finish(){
+ if(answers.some(x=>x===null)){alert('من فضلك أجب عن الأسئلة العشرين.');return}
+ const score=[0,0,0,0];answers.forEach(x=>score[x]++);
+ const max=Math.max(...score),winners=score.map((v,i)=>v===max?i:-1).filter(i=>i>=0);
+ const primary=winners[0];
+ document.getElementById('mainResult').innerHTML=winners.length===1?`<span class="color" style="background:${colors[primary]}"></span>${labels[primary]}`:`<span class="color" style="background:${colors[primary]}"></span>مزيج متقارب بين ${winners.map(i=>labels[i]).join(' و ')}`;
+ document.getElementById('summary').textContent=winners.length===1?desc[primary]:"لديك نتيجة متقاربة بين أكثر من نمط. قد تستخدم أساليب مختلفة بحسب الموقف، ولا يلزم أن يكون لك نمط واحد غالب.";
+ document.getElementById('scores').innerHTML=score.map((v,i)=>`<div class="score"><b style="min-width:185px">${labels[i]}</b><div class="track"><div class="fill" style="width:${v/20*100}%;background:${colors[i]}"></div></div><b>${v}/20</b></div>`).join('');
+ const ranked=score.map((v,i)=>({v,i})).sort((a,b)=>b.v-a.v);
+ document.getElementById('mixNote').textContent=`أعلى الدرجات: ${ranked.filter(x=>x.v===ranked[0].v).map(x=>labels[x.i]).join('، ')}. توزيع اختياراتك: ${score.join(' – ')}.`;
+ document.getElementById('workTip').textContent=winners.map(i=>tips[i]).join(' ');
+ document.getElementById('quiz').classList.add('hidden');document.getElementById('result').classList.remove('hidden');window.scrollTo(0,0);
+}
+function restart(){answers=Array(20).fill(null);current=0;document.getElementById('result').classList.add('hidden');document.getElementById('quiz').classList.remove('hidden');render();window.scrollTo(0,0)}
+</script>
+</body></html>
